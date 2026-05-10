@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stone Age PnP - Calculadora de Pontuação</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --bg: #f5f0e6;
+      --card-bg: #ffffff;
+      --text: #000;
+      --winner: #c8e6c9;
+    }
+
+    body.dark {
+      --bg: #1e1e1e;
+      --card-bg: #2c2c2c;
+      --text: #f0f0f0;
+      --winner: #335533;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 10px;
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.3s;
+      padding-bottom: 160px;
+      padding-top: 70px !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* TÍTULO FIXO */
+    .titulo-fixo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      margin: 0;
+      padding: 14px 0;
+      background: var(--card-bg);
+      color: var(--text);
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    /* BOTÕES SUPERIORES */
+    .top-buttons {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .top-buttons button {
+      margin: 4px;
+      padding: 8px 14px;
+      font-size: 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* CARROSSEL */
+    .jogadores {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 20px;
+      padding-bottom: 20px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .jogadores::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* CARD NORMAL */
+    .card {
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.15);
+      border-top: 10px solid;
+      transition: 0.25s ease;
+      min-width: 90%;
+      scroll-snap-align: start;
+      transform: scale(0.92);
+      opacity: 0.6;
+    }
+
+    /* CARD ATIVO */
+    .card.ativo {
+      transform: scale(1);
+      opacity: 1;
+      box-shadow: 0 0 15px rgba(0,0,0,0.35);
+      border-width: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .card {
+        min-width: 400px;
+        max-width: 450px;
+      }
+    }
+
+    /* FUNDOS COLORIDOS */
+    #j1 { border-color: #1e90ff; background: rgba(30,144,255,0.15); }
+    #j2 { border-color: #000000; background: rgba(0,0,0,0.15); }
+    #j3 { border-color: #cc0000; background: rgba(204,0,0,0.15); }
+    #j4 { border-color: #e6c300; background: rgba(230,195,0,0.15); }
+
+    /* QUADROS */
+    .fundo-construcao,
+    .fundo-recursos,
+    .fundo-verde,
+    .fundo-marrom,
+    .fundo-punicao {
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      border: 2px solid #444;
+    }
+
+    /* TÍTULOS CENTRALIZADOS */
+    .fundo-construcao h3,
+    .fundo-verde h3,
+    .fundo-marrom h3,
+    .fundo-punicao h3,
+    .fundo-recursos h3 {
+      text-align: center;
+      width: 100%;
+      margin: 0 0 12px 0;
+      font-weight: bold;
+    }
+
+    /* EXEMPLO DE CONSTRUÇÃO */
+    .exemplo-construcao {
+      text-align: center;
+      font-size: 13px;
+      color: #555;
+      margin-top: -4px;
+      margin-bottom: 10px;
+    }
+
+    /* INPUTS DENTRO DOS QUADROS */
+    .fundo-construcao input,
+    .fundo-verde input,
+    .fundo-marrom input,
+    .fundo-punicao select,
+    .fundo-recursos input {
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 8px;
+      border: 1px solid #aaa;
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 100px;
+      gap: 6px 10px;
+      align-items: center;
+    }
+
+    /* RODAPÉ NAVEGAÇÃO */
+    .rodape-navegacao {
+      position: fixed;
+      bottom: 48px;
+      left: 0;
+      width: 100%;
+      background: var(--card-bg);
+      padding: 8px;
+      box-shadow: 0 -3px 10px rgba(0,0,0,0.25);
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      z-index: 998;
+    }
+
+    .rodape-navegacao .btn-nav {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #1e90ff;
+      color: white;
+    }
+
+    .rodape-navegacao .btn-nav:hover {
+      background: #1874d1;
+    }
+
+    /* RODAPÉ CALCULAR */
+    .rodape-fixo {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: var(--card-bg);
+      padding: 8px;
+      box-shadow: 0 -3px 10px rgba(0,0,0,0.25);
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .btn-calcular,
+    .btn-limpar {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-calcular { background: #2e7d32; color: #fff; }
+    .btn-limpar { background: #8b0000; color: #fff; }
+
+  </style>
+</head>
+
+<body>
+
+<h1 class="titulo-fixo">Stone Age PnP – Calculadora de Pontuação</h1>
+
+<div class="top-buttons">
+  <button onclick="toggleDark()">Modo escuro</button>
+  <button onclick="toggleFullscreen()">Tela cheia</button>
+  <button onclick="salvarPontuacoes()">Salvar</button>
+  <button onclick="carregarPontuacoes()">Carregar</button>
+</div>
+
+<div class="jogadores">
+
+  <!-- JOGADOR 1 -->
+  <div class="card" id="j1">
+    <h2>Azul</h2>
+
+    <input type="text" class="nomeJogador" placeholder="Nome do jogador"
+      style="width:100%; margin:8px 0; padding:6px; font-size:14px; border:2px solid; border-radius:6px;">
+
+    <div class="fundo-construcao">
+      <h3>Construções</h3>
+      <div class="exemplo-construcao">ex.: 5+4*2</div>
+
+      <div class="grid">
+        <label>Cabanas:</label>
+        <input type="text" class="cab" value="0">
+      </div>
+    </div>
+
+    <div class="fundo-verde">
+      <h3>Fundo Verde</h3>
+      <div class="grid">
+        <label>Combinação 1:</label>
+        <input type="number" class="comb1" value="0">
+        <label>Combinação 2:</label>
+        <input type="number" class="comb2" value="0">
+      </div>
+    </div>
+
+    <div class="fundo-marrom">
+      <h3>Fundo Marrom</h3>
+      <div class="grid">
+        <label>Cartas bônus:</label>
+        <input type="text" class="bonus" value="0">
+      </div>
+    </div>
+
+    <div class="fundo-punicao">
+      <h3>Punição por fome</h3>
+      <div class="grid">
+        <label>Aplicar punição?</label>
+        <select class="punicao">
+          <option value="nao">Não</option>
+          <option value="sim">Sim</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fundo-recursos">
+      <h3>Recursos</h3>
+      <div class="grid">
+        <label>Madeira 🪵:</label>
+        <input type="number" class="madeira" value="0">
+        <label>Pedra 🪨:</label>
+        <input type="number" class="pedra" value="0">
+        <label>Barro 🧱:</label>
+        <input type="number" class="barro" value="0">
+        <label>Ouro 🟡:</label>
+        <input type="number" class="ouro" value="0">
+      </div>
+    </div>
+
+    <div class="resultado">Total: <span class="total">0</span></div>
+  </div>
+
+</div>
+
+<!-- RODAPÉ NAVEGAÇÃO -->
+<div class="rodape-navegacao">
+  <button class="btn-nav anterior" onclick="navegarGlobal(-1)">⬅️ Anterior</button>
+  <button class="btn-nav proximo" onclick="navegarGlobal(1)">Próximo ➡️</button>
+</div>
+
+<!-- RODAPÉ CALCULAR -->
+<div class="rodape-fixo">
+  <button class="btn-calcular" onclick="calcularTudo()">Calcular</button>
+  <button class="btn-limpar" onclick="limparTudo()">Limpar</button>
+</div>
+
+<div id="ranking"></div>
+
+<script>
+  /* DUPLICAÇÃO DOS JOGADORES */
+  const jogadoresExtras = [2,3,4];
+
+  window.onload = () => {
+    jogadoresExtras.forEach(n => {
+      const base = document.querySelector("#j1").outerHTML
+        .replace(/Azul/g, n===2 ? "Preto" : n===3 ? "Vermelho" : "Amarelo")
+        .replace(/id="j1"/g, `id="j${n}"`)
+        .replace(/#1e90ff/g, n===2 ? "#000000" : n===3 ? "#cc0000" : "#e6c300");
+
+      document.querySelector(".jogadores").insertAdjacentHTML("beforeend", base);
+    });
+
+    atualizarCardAtivo();
+  };
+
+  /* CARD ATIVO */
+  function atualizarCardAtivo() {
+    const cards = [...document.querySelectorAll(".card")];
+    const centro = window.innerWidth / 2;
+
+    let maisProximo = null;
+    let menorDist = Infinity;
+
+    cards.forEach(card => {
+      const rect = card.getBoundingClientRect();
+      const cardCentro = rect.left + rect.width / 2;
+      const dist = Math.abs(cardCentro - centro);
+
+      if (dist < menorDist) {
+        menorDist = dist;
+        maisProximo = card;
+      }
+    });
+
+    cards.forEach(c => c.classList.remove("ativo"));
+    if (maisProximo) maisProximo.classList.add("ativo");
+  }
+
+  document.querySelector(".jogadores").addEventListener("scroll", atualizarCardAtivo);
+  window.addEventListener("resize", atualizarCardAtivo);
+
+  /* FUNÇÕES PRINCIPAIS */
+  function toggleDark() { document.body.classList.toggle("dark"); }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  function evalExpressao(str) {
+    if (!str) return 0;
+    if (!/^[0-9+\-*/ ().]+$/.test(str)) return 0;
+    try { return eval(str); } catch { return 0; }
+  }
+
+  function calcularJogador(card) {
+    const get = cls => {
+      const el = card.querySelector('.' + cls);
+      if (!el) return 0;
+      if (cls === 'cab' || cls === 'bonus') return evalExpressao(el.value);
+      return Number(el.value) || 0;
+    };
+
+    let total = 0;
+    total += get('cab');
+    total += get('comb1') ** 2;
+    total += get('comb2') ** 2;
+    total += get('bonus');
+
+    if (card.querySelector('.punicao').value === "sim") total -= 10;
+
+    total += get('madeira') + get('pedra') + get('barro') + get('ouro');
+
+    card.querySelector('.total').textContent = total;
+    return total;
+  }
+
+  /* RANKING — IGNORA JOGADORES COM 0 PONTOS */
+  function calcularTudo() {
+    const cards = [...document.querySelectorAll('.card')];
+    const resultados = [];
+
+    cards.forEach(card => {
+      const total = calcularJogador(card);
+      resultados.push({ card, total });
+    });
+
+    resultados.sort((a,b) => b.total - a.total);
+
+    cards.forEach(c => c.classList.remove("winner"));
+    if (resultados[0]) resultados[0].card.classList.add("winner");
+
+    let texto = "Ranking:<br>";
+    let pos = 1;
+
+    resultados.forEach(r => {
+      if (r.total > 0) {
+        const nome = r.card.querySelector(".nomeJogador").value || r.card.querySelector("h2").textContent;
+        texto += `${pos}º - ${nome}: ${r.total} pontos<br>`;
+        pos++;
+      }
+    });
+
+    document.getElementById("ranking").innerHTML = texto;
+  }
+
+  function salvarPontuacoes() {
+    const dados = {};
+    document.querySelectorAll('.card').forEach(card => {
+      const id = card.id;
+      dados[id] = {};
+      card.querySelectorAll("input, select").forEach(el => {
+        dados[id][el.className] = el.value;
+      });
+    });
+    localStorage.setItem("stoneAgePontuacoes", JSON.stringify(dados));
+    alert("Salvo!");
+  }
+
+  function carregarPontuacoes() {
+    const dados = JSON.parse(localStorage.getItem("stoneAgePontuacoes"));
+    if (!dados) return alert("Nenhum dado salvo!");
+
+    document.querySelectorAll('.card').forEach(card => {
+      const id = card.id;
+      if (!dados[id]) return;
+      card.querySelectorAll("input, select").forEach(el => {
+        if (dados[id][el.className] !== undefined)
+          el.value = dados[id][el.className];
+      });
+    });
+
+    calcularTudo();
+    alert("Carregado!");
+  }
+
+  function limparTudo() {
+    document.querySelectorAll('input').forEach(i => i.value = 0);
+    document.querySelectorAll('select').forEach(s => s.value = "nao");
+    document.querySelectorAll('.total').forEach(t => t.textContent = 0);
+    document.getElementById('ranking').textContent = '';
+    document.querySelectorAll('.card').forEach(c => c.classList.remove("winner"));
+  }
+
+  /* NAVEGAÇÃO */
+  function navegarGlobal(direcao) {
+    const container = document.querySelector(".jogadores");
+    const cards = [...document.querySelectorAll(".card")];
+    if (!cards.length) return;
+
+    const largura = cards[0].offsetWidth + 20;
+
+    container.scrollBy({
+      left: direcao * largura,
+      behavior: "smooth"
+    });
+  }
+</script>
+
+</body>
+</html>
